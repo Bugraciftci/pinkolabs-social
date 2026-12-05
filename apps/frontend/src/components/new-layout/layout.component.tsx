@@ -137,6 +137,15 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             <Logo />
                           </div>
                           <TopMenu />
+                          {/* AGPL-3.0 §13: offer the source of this modified version to every user */}
+                          <a
+                            href="https://github.com/Bugraciftci/pinkolabs-social"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-auto text-center text-[11px] text-textItemBlur hover:text-newTextColor"
+                          >
+                            Source code
+                          </a>
                         </div>
                       </div>
                     </div>

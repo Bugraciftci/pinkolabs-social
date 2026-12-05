@@ -1,3 +1,15 @@
+# Pinko Social
+
+Pinko Social is a social media scheduler by PinkoLabs. It is a modified version of
+[Postiz](https://github.com/gitroomhq/postiz-app) by Gitroom, licensed under the
+GNU Affero General Public License v3.0 (see [LICENSE](LICENSE)).
+
+Changes from upstream: Pinko Social branding (name, logo, colors), English as the
+only offered language, and a "Source code" link in the app as AGPL-3.0 section 13 requires.
+The original Postiz README follows.
+
+---
+
 <p align="center">
   <a href="https://postiz.com/" target="_blank">
   <picture>
