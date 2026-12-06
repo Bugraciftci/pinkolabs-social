@@ -19,6 +19,10 @@ for p in colima docker docker-compose cloudflared; do command -v $p >/dev/null |
 mkdir -p ~/.docker/cli-plugins
 [ -e ~/.docker/cli-plugins/docker-compose ] || ln -sf "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
 colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 8 --disk 60
+# Use the default colima VM even if another docker context was selected before
+docker context use colima >/dev/null
+export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+docker info >/dev/null
 
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH" && git -C "$DIR" checkout -q -B "$BRANCH" "origin/$BRANCH"
 else git clone -q --depth 1 --branch "$BRANCH" https://github.com/Bugraciftci/pinkolabs-social.git "$DIR"; fi
