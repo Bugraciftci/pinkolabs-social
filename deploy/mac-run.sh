@@ -3,6 +3,12 @@
 # https://app.pinkolabs.com through a free Cloudflare Tunnel.
 # Usage: curl -fsSL https://raw.githubusercontent.com/Bugraciftci/pinkolabs-social/rebrand/pinko-social/deploy/mac-run.sh | bash
 set -euo pipefail
+# When piped into bash, Homebrew would read the rest of this script from stdin:
+# save a copy and re-run it from the file instead.
+if [ ! -f "${BASH_SOURCE[0]:-}" ]; then
+  curl -fsSL https://raw.githubusercontent.com/Bugraciftci/pinkolabs-social/rebrand/pinko-social/deploy/mac-run.sh -o /tmp/mac-run.sh
+  exec bash /tmp/mac-run.sh </dev/tty
+fi
 BRANCH="${BRANCH:-rebrand/pinko-social}"
 DIR="${DIR:-$HOME/pinko-social}"
 HOST="${HOST:-app.pinkolabs.com}"
