@@ -18,8 +18,10 @@ if [ -n "$EXIST" ] && [ "$EXIST" != "null" ]; then
 else
   USED_OCPU=$(oci compute instance list -c "$C" --all --query 'sum(data[?shape==`VM.Standard.A1.Flex` && "lifecycle-state"!=`TERMINATED`]."shape-config".ocpus)' --raw-output)
   USED_GB=$(oci compute instance list -c "$C" --all --query 'sum(data[?shape==`VM.Standard.A1.Flex` && "lifecycle-state"!=`TERMINATED`]."shape-config"."memory-in-gbs")' --raw-output)
-  OCPU=$(python3 -c "print(int(4-float('${USED_OCPU:-0}' or 0)))")
-  GB=$(python3 -c "print(int(24-float('${USED_GB:-0}' or 0)))")
+  LIM_OCPU=$(oci limits value list --service-name compute -c "$T" --all --query 'data[?name==`standard-a1-core-regional-count`].value | [0]' --raw-output)
+  LIM_GB=$(oci limits value list --service-name compute -c "$T" --all --query 'data[?name==`standard-a1-memory-regional-count`].value | [0]' --raw-output)
+  OCPU=$(python3 -c "print(int(float('${LIM_OCPU:-4}')-float('${USED_OCPU:-0}' or 0)))")
+  GB=$(python3 -c "print(int(float('${LIM_GB:-24}')-float('${USED_GB:-0}' or 0)))")
   echo "== Free A1 left: ${OCPU} OCPU / ${GB} GB"
   if [ "$OCPU" -lt 1 ] || [ "$GB" -lt 6 ]; then echo "Not enough free A1 capacity"; exit 1; fi
 
