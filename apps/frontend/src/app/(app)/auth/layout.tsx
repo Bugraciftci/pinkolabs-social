@@ -3,7 +3,6 @@ import { getT } from '@gitroom/react/translation/get.translation.service.backend
 export const dynamic = 'force-dynamic';
 import { ReactNode } from 'react';
 import loadDynamic from 'next/dynamic';
-import { TestimonialComponent } from '@gitroom/frontend/components/auth/testimonial.component';
 import { AttributionComponent } from '@gitroom/frontend/components/auth/attribution.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
@@ -29,14 +28,19 @@ export default async function AuthLayout({
             <div className="flex">{children}</div>
           </div>
         </div>
-        <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-          <div className="text-center">
-            Over <span className="text-[42px] text-[#FC69FF]">20,000+</span>{' '}
-            Entrepreneurs use
+        <div className="flex-1 pt-[88px] px-[40px] hidden lg:flex flex-col items-center">
+          <div className="text-[36px] text-center">
+            Plan, schedule and publish
             <br />
-            Postiz To Grow Their Social Presence
+            <span className="text-[#FF8A7A]">every social post</span> from one
+            calendar
           </div>
-          <TestimonialComponent />
+          <ul className="mt-[48px] flex flex-col gap-[20px] text-[18px] text-[#C7C7C7] max-w-[520px]">
+            <li>One composer for X, LinkedIn, Instagram, Facebook, Threads, TikTok, YouTube and more.</li>
+            <li>A shared calendar for your team, with previews for each network.</li>
+            <li>AI help to write and adapt each post.</li>
+            <li>An API to add social publishing to your own product.</li>
+          </ul>
         </div>
       </div>
     </MantineWrapper>
