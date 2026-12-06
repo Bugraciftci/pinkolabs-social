@@ -29,5 +29,5 @@ sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" .env
 sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
 chmod 600 .env
 
-docker compose up -d --build
+docker compose --profile server up -d --build
 echo "Pinko Social is starting on https://${DOMAIN}"

@@ -61,8 +61,10 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # On a server with a public IP: docker compose --profile server up -d
   caddy:
     image: caddy:2-alpine
+    profiles: ['server']
     restart: always
     ports:
       - '80:80'
@@ -72,6 +74,16 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data
+    depends_on:
+      - app
+
+  # On a laptop or behind NAT: docker compose --profile tunnel up -d
+  # (Cloudflare Tunnel; route the public hostname to http://app:5000)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ['tunnel']
+    restart: always
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-missing}
     depends_on:
       - app
 
