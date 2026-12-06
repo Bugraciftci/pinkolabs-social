@@ -43,7 +43,7 @@ else
   fi
 
   IMG=$(oci compute image list -c "$C" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" --shape VM.Standard.A1.Flex --sort-by TIMECREATED --query 'data[0].id' --raw-output)
-  [ -f ~/.ssh/pinko ] || ssh-keygen -t ed25519 -N "" -f ~/.ssh/pinko -q
+  [ -f ~/.ssh/pinko ] || ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/pinko -q
   printf '#!/bin/bash\ncurl -fsSL https://raw.githubusercontent.com/Bugraciftci/pinkolabs-social/%s/deploy/oracle-cloud-init.sh | BRANCH=%s DOMAIN=%s bash\n' "$BRANCH" "$BRANCH" "$DOMAIN" > /tmp/pinko-userdata.sh
 
   echo "== Launching $NAME ($OCPU OCPU / $GB GB, $AD)"
