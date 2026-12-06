@@ -40,7 +40,7 @@ oci bastion session create-managed-ssh --bastion-id "$B" --target-resource-id "$
   --ssh-public-key-file ~/.ssh/pinko.pub --session-ttl 10800 --display-name pinko --wait-for-state SUCCEEDED --max-wait-seconds 600 >/tmp/pinko-session.json
 SID=$(oci bastion session list --bastion-id "$B" --display-name pinko --session-lifecycle-state ACTIVE --query 'data[0].id' --raw-output)
 CMD=$(oci bastion session get --session-id "$SID" --query 'data."ssh-metadata".command' --raw-output | sed "s|<privateKey>|$HOME/.ssh/pinko|g")
-echo "$CMD -o StrictHostKeyChecking=no" > ~/pinko-ssh.sh
+echo "$CMD" > ~/pinko-ssh.sh
 sed -i 's|ssh -i|ssh -o StrictHostKeyChecking=no -i|' ~/pinko-ssh.sh
 echo "== SSH command saved to ~/pinko-ssh.sh"
 cat ~/pinko-ssh.sh
