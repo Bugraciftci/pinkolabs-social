@@ -133,7 +133,9 @@ export const FirstBillingComponent = () => {
   }, [data?.blocked, mutate]);
 
   const price = useMemo(
-    () => Object.entries(pricing).filter(([key, value]) => key !== 'FREE'),
+    () => Object.entries(pricing).filter(
+        ([key, value]) => key !== 'FREE' && !value.hidden
+      ),
     []
   );
 
@@ -289,7 +291,7 @@ export const FirstBillingComponent = () => {
                     )}
                   >
                     <div className="text-[20px] mobile:text-[18px] font-[500]">
-                      {capitalize(key)}
+                      {value.label || capitalize(key)}
                     </div>
                     <div className="text-[24px] mobile:text-[18px] font-[400]">
                       <span className="text-[44px] mobile:text-[30px] font-[600]">

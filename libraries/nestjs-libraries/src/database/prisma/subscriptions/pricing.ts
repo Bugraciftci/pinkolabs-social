@@ -1,5 +1,9 @@
 export interface PricingInnerInterface {
   current: string;
+  // Name shown to customers; the key stays the stored subscription tier
+  label: string;
+  // Not offered on the billing pages (ULTIMATE is the self-hosted, no-billing tier)
+  hidden?: boolean;
   month_price: number;
   year_price: number;
   channel?: number;
@@ -24,15 +28,16 @@ export interface PricingInterface {
 export const pricing: PricingInterface = {
   FREE: {
     current: 'FREE',
+    label: 'Free',
     month_price: 0,
     year_price: 0,
-    channel: 0,
+    channel: 3,
     image_generation_count: 0,
-    posts_per_month: 0,
+    posts_per_month: 30,
     team_members: false,
     community_features: false,
     featured_by_gitroom: false,
-    ai: false,
+    ai: true,
     import_from_channels: false,
     image_generator: false,
     public_api: false,
@@ -44,8 +49,9 @@ export const pricing: PricingInterface = {
   },
   STANDARD: {
     current: 'STANDARD',
-    month_price: 29,
-    year_price: 278,
+    label: 'Creator',
+    month_price: 19,
+    year_price: 182,
     channel: 5,
     posts_per_month: 1000000,
     image_generation_count: 20,
@@ -64,9 +70,10 @@ export const pricing: PricingInterface = {
   },
   TEAM: {
     current: 'TEAM',
-    month_price: 39,
-    year_price: 374,
-    channel: 10,
+    label: 'Team',
+    month_price: 49,
+    year_price: 470,
+    channel: 25,
     posts_per_month: 1000000,
     image_generation_count: 100,
     community_features: true,
@@ -84,9 +91,10 @@ export const pricing: PricingInterface = {
   },
   PRO: {
     current: 'PRO',
-    month_price: 49,
-    year_price: 470,
-    channel: 30,
+    label: 'API',
+    month_price: 99,
+    year_price: 950,
+    channel: 50,
     posts_per_month: 1000000,
     image_generation_count: 300,
     community_features: true,
@@ -104,6 +112,8 @@ export const pricing: PricingInterface = {
   },
   ULTIMATE: {
     current: 'ULTIMATE',
+    label: 'Unlimited',
+    hidden: true,
     month_price: 99,
     year_price: 950,
     channel: 100,
