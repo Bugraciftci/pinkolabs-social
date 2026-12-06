@@ -48,12 +48,24 @@ else
   [ -f ~/.ssh/pinko ] || ssh-keygen -t rsa -b 4096 -N "" -f ~/.ssh/pinko -q
   printf '#!/bin/bash\ncurl -fsSL https://raw.githubusercontent.com/Bugraciftci/pinkolabs-social/%s/deploy/oracle-cloud-init.sh | BRANCH=%s DOMAIN=%s bash\n' "$BRANCH" "$BRANCH" "$DOMAIN" > /tmp/pinko-userdata.sh
 
-  echo "== Launching $NAME ($OCPU OCPU / $GB GB, $AD)"
-  oci compute instance launch -c "$C" --availability-domain "$AD" --display-name "$NAME" \
-    --shape VM.Standard.A1.Flex --shape-config "{\"ocpus\":$OCPU,\"memoryInGBs\":$GB}" \
-    --image-id "$IMG" --subnet-id "$SUBNET" --assign-public-ip true --nsg-ids "[\"$NSG\"]" \
-    --boot-volume-size-in-gbs 50 --ssh-authorized-keys-file ~/.ssh/pinko.pub \
-    --user-data-file /tmp/pinko-userdata.sh --wait-for-state RUNNING --max-wait-seconds 600 >/dev/null
+  ADS=$(oci iam availability-domain list -c "$T" --query 'data[].name' --raw-output | tr -d '[]", ' | grep -v '^$')
+  TRIES="${TRIES:-30}"
+  for i in $(seq 1 "$TRIES"); do
+    for AD in $ADS; do
+      E=$(oci compute instance list -c "$C" --all --display-name "$NAME" --query 'data[?"lifecycle-state"!=`TERMINATED`].id | [0]' --raw-output)
+      if [ -n "$E" ] && [ "$E" != "null" ]; then break 2; fi
+      echo "== Try $i: launching $NAME ($OCPU OCPU / $GB GB, $AD)"
+      if oci compute instance launch -c "$C" --availability-domain "$AD" --display-name "$NAME" \
+        --shape VM.Standard.A1.Flex --shape-config "{\"ocpus\":$OCPU,\"memoryInGBs\":$GB}" \
+        --image-id "$IMG" --subnet-id "$SUBNET" --assign-public-ip true --nsg-ids "[\"$NSG\"]" \
+        --boot-volume-size-in-gbs 50 --ssh-authorized-keys-file ~/.ssh/pinko.pub \
+        --user-data-file /tmp/pinko-userdata.sh --wait-for-state RUNNING --max-wait-seconds 600 >/tmp/pinko-launch.log 2>&1; then
+        break 2
+      fi
+      grep -o '"message": "[^"]*"' /tmp/pinko-launch.log || tail -3 /tmp/pinko-launch.log
+    done
+    [ "$i" -lt "$TRIES" ] && sleep 60
+  done
   EXIST=$(oci compute instance list -c "$C" --all --display-name "$NAME" --query 'data[?"lifecycle-state"!=`TERMINATED`].id | [0]' --raw-output)
 fi
 
