@@ -77,8 +77,8 @@ export const AnalyticsChart: FC<{
                 0,
                 chartArea.bottom
               );
-              gradient.addColorStop(0, 'rgba(97, 43, 211, 0.15)');
-              gradient.addColorStop(1, 'rgba(97, 43, 211, 0)');
+              gradient.addColorStop(0, 'rgba(210, 65, 42, 0.15)');
+              gradient.addColorStop(1, 'rgba(210, 65, 42, 0)');
               return gradient;
             },
             fill: true,
