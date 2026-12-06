@@ -20,8 +20,10 @@ mkdir -p ~/.docker/cli-plugins
 [ -e ~/.docker/cli-plugins/docker-compose ] || ln -sf "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
 # Use the default colima VM, whatever docker context was selected before
 SOCK="$HOME/.colima/default/docker.sock"
-[ -S "$SOCK" ] || colima start --cpu 4 --memory 8 --disk 60
-[ -S "$SOCK" ] || { colima stop || true; colima start --cpu 4 --memory 8 --disk 60; }
+START="colima start --cpu 4 --memory 8 --disk 60 --dns 1.1.1.1 --dns 8.8.8.8"
+[ -S "$SOCK" ] || $START
+# The VM must resolve registry-1.docker.io, else restart it with public DNS
+colima ssh -- getent hosts registry-1.docker.io >/dev/null 2>&1 || { colima stop || true; $START; }
 export DOCKER_HOST="unix://$SOCK"
 docker info >/dev/null
 echo "Docker VM: $(docker info --format '{{.NCPU}} CPU, {{.MemTotal}} bytes RAM')"
