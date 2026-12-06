@@ -6,9 +6,9 @@
 set -euxo pipefail
 exec > /var/log/pinko-setup.log 2>&1
 
-DOMAIN="app.pinkolabs.com"
+DOMAIN="${DOMAIN:-app.pinkolabs.com}"
 REPO="https://github.com/Bugraciftci/pinkolabs-social.git"
-BRANCH="main"
+BRANCH="${BRANCH:-main}"
 
 # Oracle's Ubuntu images reject inbound traffic in iptables by default
 iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
