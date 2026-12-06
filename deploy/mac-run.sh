@@ -18,11 +18,13 @@ command -v brew >/dev/null || { echo "Homebrew is needed: https://brew.sh"; exit
 for p in colima docker docker-compose cloudflared; do command -v $p >/dev/null || brew install $p; done
 mkdir -p ~/.docker/cli-plugins
 [ -e ~/.docker/cli-plugins/docker-compose ] || ln -sf "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
-colima status >/dev/null 2>&1 || colima start --cpu 4 --memory 8 --disk 60
-# Use the default colima VM even if another docker context was selected before
-docker context use colima >/dev/null
-export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
+# Use the default colima VM, whatever docker context was selected before
+SOCK="$HOME/.colima/default/docker.sock"
+[ -S "$SOCK" ] || colima start --cpu 4 --memory 8 --disk 60
+[ -S "$SOCK" ] || { colima stop || true; colima start --cpu 4 --memory 8 --disk 60; }
+export DOCKER_HOST="unix://$SOCK"
 docker info >/dev/null
+echo "Docker VM: $(docker info --format '{{.NCPU}} CPU, {{.MemTotal}} bytes RAM')"
 
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH" && git -C "$DIR" checkout -q -B "$BRANCH" "origin/$BRANCH"
 else git clone -q --depth 1 --branch "$BRANCH" https://github.com/Bugraciftci/pinkolabs-social.git "$DIR"; fi
