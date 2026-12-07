@@ -7,6 +7,7 @@ import { AttributionComponent } from '@gitroom/frontend/components/auth/attribut
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
+import { ProductDemoComponent } from '@gitroom/frontend/components/auth/product.demo.component';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
   children,
@@ -35,7 +36,8 @@ export default async function AuthLayout({
             <span className="text-[#FF8A7A]">every social post</span> from one
             calendar
           </div>
-          <ul className="mt-[48px] flex flex-col gap-[20px] text-[18px] text-[#C7C7C7] max-w-[520px]">
+          <ProductDemoComponent />
+          <ul className="mt-[40px] flex flex-col gap-[14px] text-[16px] text-[#C7C7C7] max-w-[520px]">
             <li>One composer for X, LinkedIn, Instagram, Facebook, Threads, TikTok, YouTube and more.</li>
             <li>A shared calendar for your team, with previews for each network.</li>
             <li>AI help to write and adapt each post.</li>

@@ -10,6 +10,7 @@ import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
 import { GithubProvider } from '@gitroom/frontend/components/auth/providers/github.provider';
 import { OauthProvider } from '@gitroom/frontend/components/auth/providers/oauth.provider';
+import { GoogleProvider } from '@gitroom/frontend/components/auth/providers/google.provider';
 import { AppleProvider } from '@gitroom/frontend/components/auth/providers/apple.provider';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { FarcasterProvider } from '@gitroom/frontend/components/auth/providers/farcaster.provider';
@@ -29,12 +30,13 @@ export function Login() {
     isGeneral,
     neynarClientId,
     appleClientId,
+    googleLogin,
     billingEnabled,
     genericOauth,
   } = useVariables();
-  // Social sign-in shows only when a provider is configured (no Google keys here)
+  // Social sign-in shows only when a provider is configured (Google uses the YouTube OAuth client)
   const hasSocialLogin =
-    !isGeneral || !!genericOauth || !!appleClientId || !!neynarClientId || !!billingEnabled;
+    !isGeneral || !!genericOauth || !!googleLogin || !!appleClientId || !!neynarClientId || !!billingEnabled;
   const resolver = useMemo(() => {
     return classValidatorResolver(LoginUserDto);
   }, []);
@@ -89,6 +91,7 @@ export function Login() {
               <GithubProvider />
             ) : (
               <div className="gap-[8px] flex">
+                {!!googleLogin && !genericOauth && <GoogleProvider />}
                 {!!appleClientId && <AppleProvider />}
                 {!!neynarClientId && <FarcasterProvider />}
                 {billingEnabled && <WalletProvider />}

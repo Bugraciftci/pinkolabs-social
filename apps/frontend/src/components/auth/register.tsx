@@ -12,6 +12,7 @@ import { GithubProvider } from '@gitroom/frontend/components/auth/providers/gith
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import clsx from 'clsx';
+import { GoogleProvider } from '@gitroom/frontend/components/auth/providers/google.provider';
 import { AppleProvider } from '@gitroom/frontend/components/auth/providers/apple.provider';
 import { OauthProvider } from '@gitroom/frontend/components/auth/providers/oauth.provider';
 import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
@@ -100,11 +101,12 @@ export function RegisterAfter({
     genericOauth,
     neynarClientId,
     appleClientId,
+    googleLogin,
     billingEnabled,
   } = useVariables();
-  // Social sign-in shows only when a provider is configured (no Google keys here)
+  // Social sign-in shows only when a provider is configured (Google uses the YouTube OAuth client)
   const hasSocialLogin =
-    !isGeneral || !!genericOauth || !!appleClientId || !!neynarClientId || !!billingEnabled;
+    !isGeneral || !!genericOauth || !!googleLogin || !!appleClientId || !!neynarClientId || !!billingEnabled;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const fireEvents = useFireEvents();
@@ -187,7 +189,8 @@ export function RegisterAfter({
               ) : (
                 <div className="gap-[8px] flex">
                   {genericOauth && isGeneral && <OauthProvider />}
-                  {!!appleClientId && <AppleProvider />}
+                  {!!googleLogin && !genericOauth && <GoogleProvider />}
+                {!!appleClientId && <AppleProvider />}
                   {!!neynarClientId && <FarcasterProvider />}
                   {billingEnabled && <WalletProvider />}
                 </div>
