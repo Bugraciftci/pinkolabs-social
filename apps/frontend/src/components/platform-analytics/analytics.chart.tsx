@@ -63,7 +63,7 @@ export const AnalyticsChart: FC<{
           {
             label: metric.label,
             data: points.map((point) => point.value),
-            borderColor: '#612bd3',
+            borderColor: '#D2412A',
             borderWidth: 2,
             // the fill fades over the chart area, known once the chart is laid out
             backgroundColor(context) {
@@ -77,15 +77,15 @@ export const AnalyticsChart: FC<{
                 0,
                 chartArea.bottom
               );
-              gradient.addColorStop(0, 'rgba(97, 43, 211, 0.15)');
-              gradient.addColorStop(1, 'rgba(97, 43, 211, 0)');
+              gradient.addColorStop(0, 'rgba(210, 65, 42, 0.15)');
+              gradient.addColorStop(1, 'rgba(210, 65, 42, 0)');
               return gradient;
             },
             fill: true,
             tension: 0.3,
             pointRadius: 0,
             pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#612bd3',
+            pointHoverBackgroundColor: '#D2412A',
             pointHoverBorderColor: dark ? '#1e1d1d' : '#ffffff',
             pointHoverBorderWidth: 2,
           },

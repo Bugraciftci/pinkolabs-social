@@ -1,0 +1,94 @@
+# Pinko Social production stack for one small server (tested shape: 4 vCPU / 24 GB ARM).
+# Usage: cp .env.example .env, fill it in, then: docker compose up -d --build
+name: pinko-social
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
+    restart: always
+    env_file: .env
+    environment:
+      MAIN_URL: https://${DOMAIN}
+      FRONTEND_URL: https://${DOMAIN}
+      NEXT_PUBLIC_BACKEND_URL: https://${DOMAIN}/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      DATABASE_URL: postgresql://pinko:${POSTGRES_PASSWORD}@postgres:5432/pinko
+      REDIS_URL: redis://redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      IS_GENERAL: 'true'
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    volumes:
+      - uploads:/uploads
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      temporal: { condition: service_started }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: pinko
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: pinko
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pinko -d pinko']
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7.2-alpine
+    restart: always
+    volumes:
+      - redis:/data
+
+  # Temporal keeps its own databases in the same Postgres server
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    restart: always
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: pinko
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: postgres
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # On a server with a public IP: docker compose --profile server up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ['server']
+    restart: always
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - app
+
+  # On a laptop or behind NAT: docker compose --profile tunnel up -d
+  # (Cloudflare Tunnel; route the public hostname to http://app:5000)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ['tunnel']
+    restart: always
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-missing}
+    depends_on:
+      - app
+
+volumes:
+  uploads:
+  postgres:
+  redis:
+  caddy:

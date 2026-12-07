@@ -1,20 +1,7 @@
 export const fallbackLng = 'en';
-export const languages = [
-  fallbackLng,
-  'he',
-  'ru',
-  'zh',
-  'fr',
-  'es',
-  'pt',
-  'de',
-  'it',
-  'ja',
-  'ko',
-  'ar',
-  'tr',
-  'vi',
-];
+// Pinko Social ships English only. Other locale files are kept from upstream
+// but are not offered in the language picker.
+export const languages = [fallbackLng];
 
 export const defaultNS = 'translation';
 export const cookieName = 'i18next';

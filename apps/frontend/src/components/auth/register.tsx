@@ -101,8 +101,12 @@ export function RegisterAfter({
     genericOauth,
     neynarClientId,
     appleClientId,
+    googleLogin,
     billingEnabled,
   } = useVariables();
+  // Social sign-in shows only when a provider is configured (Google uses the YouTube OAuth client)
+  const hasSocialLogin =
+    !isGeneral || !!genericOauth || !!googleLogin || !!appleClientId || !!neynarClientId || !!billingEnabled;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const fireEvents = useFireEvents();
@@ -173,26 +177,25 @@ export function RegisterAfter({
               {t('sign_up', 'Sign Up')}
             </h1>
           </div>
+          {hasSocialLogin && (
           <div className="text-[14px] mt-[32px] mb-[12px]">
             {t('continue_with', 'Continue With')}
           </div>
-          <div className="flex flex-col text-[14px]">
-            {!isAfterProvider &&
+          )}
+          <div className={`flex flex-col text-[14px] ${hasSocialLogin ? '' : 'mt-[32px]'}`}>
+            {!isAfterProvider && hasSocialLogin &&
               (!isGeneral ? (
                 <GithubProvider />
               ) : (
                 <div className="gap-[8px] flex">
-                  {genericOauth && isGeneral ? (
-                    <OauthProvider />
-                  ) : (
-                    <GoogleProvider />
-                  )}
-                  {!!appleClientId && <AppleProvider />}
+                  {genericOauth && isGeneral && <OauthProvider />}
+                  {!!googleLogin && !genericOauth && <GoogleProvider />}
+                {!!appleClientId && <AppleProvider />}
                   {!!neynarClientId && <FarcasterProvider />}
                   {billingEnabled && <WalletProvider />}
                 </div>
               ))}
-            {!isAfterProvider && (
+            {!isAfterProvider && hasSocialLogin && (
               <div className="h-[20px] mb-[24px] mt-[24px] relative">
                 <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
                 <div
@@ -239,7 +242,7 @@ export function RegisterAfter({
                 )}
                 &nbsp;
                 <a
-                  href={`https://postiz.com/terms`}
+                  href={`https://pinkolabs.com/terms`}
                   className="underline hover:font-bold"
                   rel="nofollow"
                 >
@@ -248,7 +251,7 @@ export function RegisterAfter({
                 &nbsp;
                 {t('and', 'and')}&nbsp;
                 <a
-                  href={`https://postiz.com/privacy`}
+                  href={`https://pinkolabs.com/privacy`}
                   rel="nofollow"
                   className="underline hover:font-bold"
                 >
